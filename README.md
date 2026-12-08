@@ -41,6 +41,7 @@ ShopFloor Planner is a deterministic Streamlit web application that lets a plann
 - **Jobs:** Filterable per-job status table and expandable plain-language explanations for why late or at-risk jobs missed or threaten their deadlines.
 - **Breakdown what-if:** Interactive machine breakdown simulator with before/after KPI deltas, before/after Gantt charts, affected-jobs table, and post-breakdown rule recovery advice.
 - **Data:** Read-only inspection of the loaded jobs, operations, and machines tables.
+- **Summary:** A plain-language summary of what the data shows, why it happens, what could go wrong, and what to do, built from fixed rules (not AI).
 
 ## Approach and Logic
 
@@ -74,7 +75,8 @@ All exact versions are pinned in `requirements.txt`. No external API, LLM, API k
 1. In the sidebar under **1. Choose data**, keep **Use sample data** selected or switch to **Upload my own CSV files** (downloadable CSV templates are provided in the sidebar).
 2. Under **2. Plan start date**, pick the schedule start date (non-working days automatically roll forward to the next working day at `08:00`).
 3. At the top of the main area under **Schedule using**, choose **Recommended** or any individual dispatching rule (`EDD`, `SPT`, `CR`, `SMART`).
-4. Review the **Schedule**, **Rule Advisor**, **Jobs**, **Breakdown what-if**, and **Data** tabs.
+4. Review the **Schedule**, **Rule Advisor**, **Jobs**, **Breakdown what-if**, **Data**, and **Summary** tabs.
+5. Open the **Summary** tab for a plain-language overview, glossary, and downloadable text report.
 
 **Input CSV Formats** (`priority` must be `1` high, `2` medium, or `3` low; `due_date` must be `YYYY-MM-DD`; `duration_hours` must be `> 0`):
 

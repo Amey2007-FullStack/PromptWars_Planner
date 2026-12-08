@@ -92,10 +92,37 @@ DOWNTIME_LABEL = "Machine down"
 DOWNTIME_COLOR = "#4D4D4D"
 DOWNTIME_TEXT_COLOR = "#FFFFFF"
 DOWNTIME_PATTERN = "+"
-TAB_NAMES = ("Schedule", "Rule Advisor", "Jobs", "Breakdown what-if", "Data")
+TAB_NAMES = ("Schedule", "Rule Advisor", "Jobs", "Breakdown what-if", "Data", "Summary")
 BREAKDOWN_KPI_LABELS = (
     "On-time jobs after breakdown",
     "Late jobs after breakdown",
     "Total lateness after breakdown",
     "Plan finishes after breakdown",
 )
+
+# Plain-language Summary tab constants
+HIGH_UTILIZATION = 0.85  # A machine type busier than this is called heavily loaded
+RULE_PLAIN = {
+    "EDD": "earliest deadline first",
+    "SPT": "shortest operation first",
+    "CR": "least time left per hour of work first",
+    "SMART": "a weighted mix of priority, slack and remaining work",
+}
+SUMMARY_TITLES = (
+    "The big picture",
+    "What the data shows",
+    "Why this is happening",
+    "What could go wrong",
+    "What you can do",
+    "How the scheduling methods compare",
+)
+GLOSSARY = (
+    ("Working hours", "Hours counted only while the factory is open (8 per day, Monday to Saturday by default)."),
+    ("On time", "The job finishes before its deadline with comfortable spare time."),
+    ("At risk", "The job still meets its deadline, but with very little spare time."),
+    ("Late", "The job finishes after its deadline."),
+    ("Bottleneck", "The type of machine where jobs wait the longest; it slows everything else down."),
+    ("Utilization", "The share of time a machine is busy."),
+    ("Scheduling method", "The rule used to decide which job a free machine works on next."),
+)
+SUMMARY_FILE_NAME = "plan_summary.txt"

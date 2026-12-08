@@ -30,7 +30,7 @@ def main() -> None:
         analysis = cached_analysis(state.problem, state.plan_start)
         result = views.render_rule_choice(analysis)
 
-        tab_sched, tab_advisor, tab_jobs, tab_breakdown, tab_data = st.tabs(
+        tab_sched, tab_advisor, tab_jobs, tab_breakdown, tab_data, tab_summary = st.tabs(
             list(config.TAB_NAMES)
         )
         with tab_sched:
@@ -46,6 +46,8 @@ def main() -> None:
             views.render_breakdown(result, state.problem, analysis)
         with tab_data:
             views.render_data(state.problem)
+        with tab_summary:
+            views.render_summary(result, state.problem, analysis)
     except Exception as exc:
         st.error(
             "Something went wrong while building the schedule. "

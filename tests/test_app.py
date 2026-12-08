@@ -60,3 +60,17 @@ def test_app_upload_mode_with_no_files() -> None:
     assert len(at.error) == 0
     assert len(at.tabs) == 0
     assert any("Upload all three files to continue." in info.value for info in at.info)
+
+
+def test_app_summary_tab_and_rule_switch() -> None:
+    at = AppTest.from_file(_APP_PATH, default_timeout=30)
+    at.run()
+
+    assert len(at.exception) == 0
+    assert len(at.error) == 0
+    assert [tab.label for tab in at.tabs] == list(config.TAB_NAMES)
+    assert any(sh.value == "Summary in plain language" for sh in at.subheader)
+
+    next(r for r in at.radio if r.label == "Schedule using").set_value("SPT").run()
+    assert len(at.exception) == 0
+    assert len(at.error) == 0

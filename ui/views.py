@@ -7,7 +7,7 @@ from datetime import date
 import streamlit as st
 
 import config
-from scheduler import advisor, engine, explain, metrics, working_calendar
+from scheduler import advisor, engine, explain, insights, metrics, working_calendar
 from scheduler.models import Breakdown, ProblemData
 from ui import charts, frames, pipeline
 
@@ -393,3 +393,52 @@ def render_breakdown(
     _render_breakdown_charts(sim, problem, analysis)
     _render_breakdown_affected(sim)
     _render_breakdown_alternatives(sim, result)
+
+
+def render_summary(
+    result: advisor.RuleResult,
+    problem: ProblemData,
+    analysis: pipeline.Analysis,
+) -> None:
+    """Render the plain-language Summary tab."""
+    st.subheader("Summary in plain language")
+    st.caption(
+        "This summary is generated from the numbers in the other tabs, using fixed "
+        "rules. It shows what the data says, not predictions."
+    )
+
+    try:
+        bd = pipeline.default_breakdown(problem, result)
+        sim = pipeline.simulate(problem, result, analysis.deadlines, bd)
+        impact = sim.impact
+    except ValueError:
+        impact = None
+
+    summary = insights.build_summary(
+        problem,
+        result,
+        analysis.results,
+        analysis.recommendation,
+        analysis.deadlines,
+        impact,
+    )
+
+    action_title = config.SUMMARY_TITLES[4]
+    for section in summary.sections:
+        st.subheader(section.title)
+        if section.title == action_title:
+            st.markdown(
+                "\n".join(f"{idx}. {pt}" for idx, pt in enumerate(section.points, start=1))
+            )
+        else:
+            st.markdown("\n".join(f"- {pt}" for pt in section.points))
+
+    with st.expander("What do these words mean?", expanded=False):
+        st.dataframe(frames.glossary_frame(), hide_index=True, width="stretch")
+
+    st.download_button(
+        label="Download this summary (text)",
+        data=frames.summary_text(summary),
+        file_name=config.SUMMARY_FILE_NAME,
+        mime="text/plain",
+    )

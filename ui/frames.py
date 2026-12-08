@@ -8,6 +8,7 @@ import pandas as pd
 
 import config
 from scheduler.disruption import DisruptionImpact
+from scheduler.insights import PlanSummary
 from scheduler.metrics import JobResult, MachineLoad
 from scheduler.models import ProblemData
 
@@ -194,3 +195,21 @@ def changes_frame(
         for jc in ordered
     ]
     return pd.DataFrame(rows, columns=columns)
+
+
+def summary_text(summary: PlanSummary) -> str:
+    """Format a PlanSummary as plain text with '- ' bullets for download."""
+    blocks: list[str] = []
+    for section in summary.sections:
+        lines = [section.title]
+        lines.extend(f"- {point}" for point in section.points)
+        blocks.append("\n".join(lines))
+    return "\n\n".join(blocks) + "\n"
+
+
+def glossary_frame() -> pd.DataFrame:
+    """Build the plain-language glossary DataFrame from config.GLOSSARY."""
+    return pd.DataFrame(
+        [{"Term": term, "Meaning": meaning} for term, meaning in config.GLOSSARY],
+        columns=["Term", "Meaning"],
+    )
