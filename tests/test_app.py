@@ -12,6 +12,7 @@ def test_app_default_sample_run() -> None:
     at.run()
 
     assert len(at.exception) == 0
+    assert len(at.error) == 0
     assert [tab.label for tab in at.tabs] == list(config.TAB_NAMES)
     assert len([r for r in at.radio if r.label == "Schedule using"]) == 1
     metric_labels = [m.label for m in at.metric]
@@ -41,11 +42,13 @@ def test_app_breakdown_and_explanations_interactions() -> None:
     dur_sl.set_value(16.0)
     at.run()
     assert len(at.exception) == 0
+    assert len(at.error) == 0
     assert len(at.warning) >= 1 and len(at.warning[0].value) > 0
 
     cb = next(c for c in at.checkbox if c.label == "Include on-time jobs")
     cb.check().run()
     assert len(at.exception) == 0
+    assert len(at.error) == 0
 
 
 def test_app_upload_mode_with_no_files() -> None:
@@ -54,5 +57,6 @@ def test_app_upload_mode_with_no_files() -> None:
 
     at.sidebar.radio(key="data_source").set_value(config.SOURCE_UPLOAD).run()
     assert len(at.exception) == 0
+    assert len(at.error) == 0
     assert len(at.tabs) == 0
     assert any("Upload all three files to continue." in info.value for info in at.info)

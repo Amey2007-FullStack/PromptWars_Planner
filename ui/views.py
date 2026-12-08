@@ -96,7 +96,7 @@ def render_gantt(
     machine_ids = sorted(m.machine_id for m in problem.machines)
 
     fig = charts.build_gantt(records, job_status, machine_ids, analysis.plan_start)
-    st.plotly_chart(fig, width="stretch")
+    st.plotly_chart(fig, width="stretch", key="gantt_schedule")
 
     with st.expander("View schedule as a table", expanded=False):
         st.dataframe(frames.schedule_frame(records), hide_index=True, width="stretch")
@@ -311,6 +311,7 @@ def _render_breakdown_charts(
     st.plotly_chart(
         charts.build_gantt(before_records, before_status, machine_ids, analysis.plan_start),
         width="stretch",
+        key="gantt_breakdown_before",
     )
 
     st.subheader("After re-planning")
@@ -327,6 +328,7 @@ def _render_breakdown_charts(
             outage=(bd.machine_id, bd.start_h, bd.end_h),
         ),
         width="stretch",
+        key="gantt_breakdown_after",
     )
     with st.expander("View re-planned schedule as a table", expanded=False):
         st.dataframe(frames.schedule_frame(after_records), hide_index=True, width="stretch")
