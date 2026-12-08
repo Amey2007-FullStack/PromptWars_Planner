@@ -99,9 +99,38 @@ def _render_plan_start(source: str) -> date:
     return chosen
 
 
+def _render_theme_toggle() -> None:
+    """Render an in-app Light/Dark mode toggle in the sidebar."""
+    dark_mode = st.toggle("Dark mode", value=False, key="dark_mode_toggle")
+    if dark_mode:
+        st.html(
+            """
+            <style>
+            :root, .stApp, [data-testid="stAppViewContainer"] {
+                --background-color: #0E1117;
+                --secondary-background-color: #1B2230;
+                --text-color: #F3F4F6;
+                color-scheme: dark;
+                background-color: #0E1117;
+                color: #F3F4F6;
+            }
+            [data-testid="stSidebar"], [data-testid="stSidebar"] > div {
+                background-color: #1B2230;
+                color: #F3F4F6;
+            }
+            [data-testid="stHeader"] {
+                background-color: #0E1117;
+                color: #F3F4F6;
+            }
+            </style>
+            """
+        )
+
+
 def render_sidebar() -> SidebarState | None:
     """Render the sidebar controls and return SidebarState when valid data is ready."""
     with st.sidebar:
+        _render_theme_toggle()
         st.subheader("1. Choose data")
         source = st.radio(
             "Data source",
