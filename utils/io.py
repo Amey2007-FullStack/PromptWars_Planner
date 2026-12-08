@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import io
 from pathlib import Path
-from typing import IO, Union
+from typing import IO
 
 import pandas as pd
 
@@ -21,7 +21,7 @@ _TEMPLATE_EXAMPLES = {
 
 
 def _read_raw_bytes(
-    file_like_or_path: Union[str, Path, IO[bytes], IO[str]],
+    file_like_or_path: str | Path | IO[bytes] | IO[str],
     label: str,
 ) -> tuple[bytes | None, str | None]:
     """Read raw bytes from a path or file-like object while enforcing size limits."""
@@ -70,7 +70,7 @@ def _looks_binary(raw: bytes) -> bool:
 
 
 def read_csv_upload(
-    file_like_or_path: Union[str, Path, IO[bytes], IO[str]],
+    file_like_or_path: str | Path | IO[bytes] | IO[str],
     label: str,
 ) -> tuple[pd.DataFrame | None, str | None]:
     """Safely parse a CSV upload or file path into a DataFrame.

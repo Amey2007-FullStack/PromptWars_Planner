@@ -12,7 +12,14 @@ from scheduler.metrics import (
     summarize,
     type_loads,
 )
-from scheduler.models import Job, Machine, Operation, ProblemData, Schedule, ScheduledOperation
+from scheduler.models import (
+    Job,
+    Machine,
+    Operation,
+    ProblemData,
+    Schedule,
+    ScheduledOperation,
+)
 from utils.io import build_problem_data, load_sample_frames
 from utils.validation import validate_all
 

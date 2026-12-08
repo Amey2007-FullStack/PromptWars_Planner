@@ -9,7 +9,14 @@ from scheduler.engine import (
     schedule_remaining,
     schedule_to_records,
 )
-from scheduler.models import Job, Machine, Operation, ProblemData, Schedule, ScheduledOperation
+from scheduler.models import (
+    Job,
+    Machine,
+    Operation,
+    ProblemData,
+    Schedule,
+    ScheduledOperation,
+)
 from utils.io import build_problem_data, load_sample_frames
 from utils.validation import validate_all
 

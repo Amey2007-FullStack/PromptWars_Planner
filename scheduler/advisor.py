@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 import config
 from scheduler.engine import build_schedule
@@ -53,7 +54,8 @@ def compare_rules(
     for name in names:
         if name not in config.RULE_NAMES:
             raise ValueError(
-                f"Unknown rule '{name}'. Expected one of: {', '.join(config.RULE_NAMES)}."
+                f"Unknown rule '{name}'. Expected one of: "
+                f"{', '.join(config.RULE_NAMES)}."
             )
         schedule = build_schedule(problem, name, deadlines)
         metrics = summarize(problem, schedule, deadlines)
@@ -97,7 +99,8 @@ def recommend(results: list[RuleResult]) -> Recommendation:
             f"{best.metrics.total_tardiness_h:.1f}h total lateness, "
             f"versus {worst.metrics.met_deadline_count}/{n} jobs on time "
             f"({worst.metrics.on_time_pct:.1f}%) and "
-            f"{worst.metrics.total_tardiness_h:.1f}h total lateness for {worst.rule_name}."
+            f"{worst.metrics.total_tardiness_h:.1f}h total lateness "
+            f"for {worst.rule_name}."
         )
         if len(ranked) >= 3:
             runner = ranked[1]
@@ -113,10 +116,10 @@ def recommend(results: list[RuleResult]) -> Recommendation:
 def comparison_rows(
     results: list[RuleResult],
     recommendation: Recommendation,
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     """Format rule comparison results as table rows in ranking order."""
     by_name = {r.rule_name: r for r in results}
-    rows: list[dict] = []
+    rows: list[dict[str, Any]] = []
     for name in recommendation.ranking:
         r = by_name[name]
         rows.append(

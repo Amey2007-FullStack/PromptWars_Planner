@@ -3,7 +3,12 @@ import io
 import pytest
 
 import config
-from utils.io import build_problem_data, load_sample_frames, read_csv_upload, template_csv
+from utils.io import (
+    build_problem_data,
+    load_sample_frames,
+    read_csv_upload,
+    template_csv,
+)
 from utils.validation import validate_all
 
 

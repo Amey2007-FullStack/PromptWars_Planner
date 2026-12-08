@@ -1,4 +1,4 @@
-"""Schedule performance metrics including on-time percentage, tardiness, and bottlenecks."""
+"""Schedule performance metrics: on-time %, tardiness, and bottlenecks."""
 
 from __future__ import annotations
 
@@ -89,7 +89,9 @@ def job_results(
         try:
             raw_finish = schedule.job_finish_h(job.job_id)
         except KeyError as exc:
-            raise ValueError(f"Schedule has no operations for job {job.job_id}") from exc
+            raise ValueError(
+                f"Schedule has no operations for job {job.job_id}"
+            ) from exc
 
         deadline_h = round(float(deadlines[job.job_id]), prec)
         finish_h = round(raw_finish, prec)
@@ -121,7 +123,7 @@ def job_results(
 
 
 def operation_waits(schedule: Schedule) -> list[OperationWait]:
-    """Compute ready time and wait time for each operation, sorted by job_id and op_seq."""
+    """Compute ready and wait times per operation, sorted by job_id and op_seq."""
     prec = config.TIME_PRECISION
     by_job: dict[str, list[ScheduledOperation]] = {}
     for op in schedule.operations:
@@ -186,9 +188,7 @@ def type_loads(problem: ProblemData, schedule: Schedule) -> list[TypeLoad]:
         count = len(type_machines)
         busy_h = round(sum(m.busy_h for m in type_machines), prec)
         utilization = (
-            round(busy_h / (count * makespan), 4)
-            if makespan > 0 and count > 0
-            else 0.0
+            round(busy_h / (count * makespan), 4) if makespan > 0 and count > 0 else 0.0
         )
         total_wait_h = round(
             sum(w.wait_h for w in waits if w.machine_type == mtype),
@@ -207,7 +207,7 @@ def type_loads(problem: ProblemData, schedule: Schedule) -> list[TypeLoad]:
 
 
 def find_bottleneck(loads: list[TypeLoad]) -> str | None:
-    """Return the machine type with the highest wait time, or None if no waiting occurred."""
+    """Return the machine type with the highest wait time, or None if no waiting."""
     if not loads or all(load.total_wait_h <= 0.0 for load in loads):
         return None
     best = min(
@@ -239,9 +239,7 @@ def summarize(
 
     m_loads = machine_loads(problem, schedule)
     avg_utilization = (
-        round(sum(m.utilization for m in m_loads) / len(m_loads), 4)
-        if m_loads
-        else 0.0
+        round(sum(m.utilization for m in m_loads) / len(m_loads), 4) if m_loads else 0.0
     )
     bottleneck_type = find_bottleneck(type_loads(problem, schedule))
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Any
 
 import pandas as pd
 
@@ -15,7 +16,7 @@ from scheduler.models import ProblemData
 _STATUS_RANK = {status: idx for idx, status in enumerate(config.STATUS_ORDER)}
 
 
-def schedule_frame(records: list[dict]) -> pd.DataFrame:
+def schedule_frame(records: list[dict[str, Any]]) -> pd.DataFrame:
     """Build the schedule table DataFrame from engine.schedule_to_records output."""
     columns = ["Job", "Operation", "Machine", "Type", "Start", "End", "Hours"]
     rows = [
@@ -94,7 +95,7 @@ def machines_frame(machine_loads: Sequence[MachineLoad]) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=columns)
 
 
-def comparison_frame(rows: list[dict]) -> pd.DataFrame:
+def comparison_frame(rows: list[dict[str, Any]]) -> pd.DataFrame:
     """Build the Rule Advisor comparison DataFrame from advisor.comparison_rows."""
     columns = [
         "Rule",

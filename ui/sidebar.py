@@ -83,11 +83,12 @@ def _render_plan_start(source: str) -> date:
         value=default_date,
         min_value=date.fromisoformat(config.PLAN_DATE_MIN),
         max_value=date.fromisoformat(config.PLAN_DATE_MAX),
+        help="First working day for the schedule (non-working days roll forward).",
         key="plan_start_date",
     )
     if isinstance(chosen, (tuple, list)):
         chosen = chosen[0] if chosen else default_date
-    if chosen is None:
+    if not isinstance(chosen, date):
         chosen = default_date
     if not working_calendar.is_working_day(chosen):
         rolled = working_calendar.next_working_day(chosen)
@@ -101,27 +102,35 @@ def _render_plan_start(source: str) -> date:
 
 def _render_theme_toggle() -> None:
     """Render an in-app Light/Dark mode toggle in the sidebar."""
-    dark_mode = st.toggle("Dark mode", value=False, key="dark_mode_toggle")
+    dark_mode = st.toggle(
+        "Dark mode",
+        value=False,
+        help="Switch the interface between light and dark colours.",
+        key="dark_mode_toggle",
+    )
     if dark_mode:
+        bg = config.DARK_BG_COLOR
+        sec_bg = config.DARK_SECONDARY_BG_COLOR
+        fg = config.DARK_TEXT_COLOR
         st.html(
-            """
+            f"""
             <style>
-            :root, .stApp, [data-testid="stAppViewContainer"] {
-                --background-color: #0E1117;
-                --secondary-background-color: #1B2230;
-                --text-color: #F3F4F6;
+            :root, .stApp, [data-testid="stAppViewContainer"] {{
+                --background-color: {bg};
+                --secondary-background-color: {sec_bg};
+                --text-color: {fg};
                 color-scheme: dark;
-                background-color: #0E1117;
-                color: #F3F4F6;
-            }
-            [data-testid="stSidebar"], [data-testid="stSidebar"] > div {
-                background-color: #1B2230;
-                color: #F3F4F6;
-            }
-            [data-testid="stHeader"] {
-                background-color: #0E1117;
-                color: #F3F4F6;
-            }
+                background-color: {bg};
+                color: {fg};
+            }}
+            [data-testid="stSidebar"], [data-testid="stSidebar"] > div {{
+                background-color: {sec_bg};
+                color: {fg};
+            }}
+            [data-testid="stHeader"] {{
+                background-color: {bg};
+                color: {fg};
+            }}
             </style>
             """
         )
@@ -139,6 +148,7 @@ def render_sidebar() -> SidebarState | None:
             key="data_source",
         )
 
+        raw_frames: tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame] | None
         if source == config.SOURCE_SAMPLE:
             raw_frames = _render_sample_source()
         else:

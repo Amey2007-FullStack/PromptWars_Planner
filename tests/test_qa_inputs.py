@@ -3,12 +3,10 @@ from datetime import date
 from pathlib import Path
 
 import pandas as pd
-import pytest
 
-import config
-from scheduler import advisor, disruption, explain, insights
-from scheduler.models import Breakdown, Job, Machine, Operation, ProblemData
-from ui import charts, frames, pipeline
+from scheduler import explain, insights
+from scheduler.models import Job, Machine, Operation, ProblemData
+from ui import charts, pipeline
 from utils.io import build_problem_data, load_sample_frames, read_csv_upload
 from utils.validation import validate_all
 

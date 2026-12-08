@@ -92,6 +92,7 @@ def _naive_add_working_days(start: date, n: int) -> date:
 
 def _naive_deadline_hours(due_date: date, plan_start: date) -> float:
     from datetime import timedelta
+
     import config
 
     p = plan_start
@@ -122,6 +123,7 @@ def test_calendar_equivalence_and_round_trip(
     monkeypatch: pytest.MonkeyPatch, weekdays: tuple[int, ...]
 ) -> None:
     from datetime import timedelta
+
     import config
 
     monkeypatch.setattr(config, "WORKING_WEEKDAYS", weekdays)
@@ -143,6 +145,7 @@ def test_calendar_equivalence_and_round_trip(
 
 def test_calendar_large_inputs_speed() -> None:
     import time
+
     import config
 
     t0 = time.perf_counter()

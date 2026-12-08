@@ -58,3 +58,22 @@ def test_build_gantt_empty_and_single_status() -> None:
     fig = charts.build_gantt(records, {"J1": config.STATUS_ON_TIME}, ["CUT-1"], plan_start)
     assert len(fig.data) == 1
     assert fig.data[0].name == config.STATUS_ON_TIME
+
+
+def test_gantt_summary_captions() -> None:
+    from ui.views import _gantt_summary_caption
+    from scheduler.models import Breakdown
+
+    res = validate_all(*load_sample_frames())
+    assert res.ok and res.cleaned is not None
+    problem = build_problem_data(*res.cleaned)
+    analysis = pipeline.run_analysis(problem, date.fromisoformat(config.SAMPLE_PLAN_START))
+    best = pipeline.select_result(analysis, config.RECOMMENDED_CHOICE)
+
+    cap = _gantt_summary_caption(best, len(problem.machines))
+    assert "44 operations" in cap and "7 machines" in cap
+    assert f"{best.metrics.late_count} late" in cap
+
+    bd = Breakdown("WELD-1", 10.0, 8.0)
+    cap_out = _gantt_summary_caption(best, len(problem.machines), bd)
+    assert "WELD-1" in cap_out and "8.0h" in cap_out and "10.0" in cap_out

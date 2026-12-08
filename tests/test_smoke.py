@@ -1,6 +1,4 @@
 import config
-import scheduler
-import utils
 
 
 def test_smoke_imports_and_config() -> None:

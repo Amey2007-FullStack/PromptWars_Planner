@@ -50,28 +50,33 @@ def _section_big_picture(
 
     if late == 0 and risk == 0:
         points.append(
-            f"All {n} job(s) are on track to be delivered on time, with a comfortable margin."
+            f"All {n} job(s) are on track to be delivered on time, "
+            "with a comfortable margin."
         )
     elif late == 0:
         points.append(
-            f"All {n} job(s) can be delivered on time, but {risk} of them have very little spare time."
+            f"All {n} job(s) can be delivered on time, "
+            f"but {risk} of them have very little spare time."
         )
     else:
         points.append(
-            f"{late} of {n} job(s) will be delivered late, and {risk} more job(s) are close to their deadline."
+            f"{late} of {n} job(s) will be delivered late, "
+            f"and {risk} more job(s) are close to their deadline."
         )
 
     rule = selected.rule_name
     plain = config.RULE_PLAIN[rule]
     if rule == recommendation.best_rule:
         points.append(
-            f"This plan uses {rule} ({plain}), the method the app recommends for this data."
+            f"This plan uses {rule} ({plain}), "
+            "the method the app recommends for this data."
         )
     else:
         best = recommendation.best_rule
         best_plain = config.RULE_PLAIN[best]
         points.append(
-            f"This plan uses {rule} ({plain}); the app recommends {best} ({best_plain}) for this data."
+            f"This plan uses {rule} ({plain}); "
+            f"the app recommends {best} ({best_plain}) for this data."
         )
 
     points.append(f"All work is finished after {m.makespan_h:.1f} working hours.")
@@ -96,7 +101,9 @@ def _section_what_data_shows(
     for r in late_jobs[: config.MAX_LISTED_JOBS]:
         points.append(f"{r.job_id} ({r.customer}) is late by {r.tardiness_h:.1f}h.")
     if len(late_jobs) > config.MAX_LISTED_JOBS:
-        points.append(f"and {len(late_jobs) - config.MAX_LISTED_JOBS} more late job(s).")
+        points.append(
+            f"and {len(late_jobs) - config.MAX_LISTED_JOBS} more late job(s)."
+        )
 
     risk_jobs = sorted(
         (r for r in selected.job_results if r.status == config.STATUS_AT_RISK),
@@ -105,7 +112,8 @@ def _section_what_data_shows(
     if risk_jobs:
         ids = ", ".join(r.job_id for r in risk_jobs[: config.MAX_LISTED_JOBS])
         points.append(
-            f"Close to the deadline (less than {config.AT_RISK_BUFFER_HOURS:.1f}h to spare): {ids}."
+            f"Close to the deadline (less than {config.AT_RISK_BUFFER_HOURS:.1f}h "
+            f"to spare): {ids}."
         )
 
     busiest = min(m_loads, key=lambda x: (-x.utilization, x.machine_id))
@@ -137,7 +145,8 @@ def _section_why(
         tload = next(t for t in t_loads if t.machine_type == btype)
         points.append(
             f"{btype} is the bottleneck: jobs spent {tload.total_wait_h:.1f}h in total "
-            f"waiting for {btype} machines, which were busy {tload.utilization * 100.0:.0f}% of the time."
+            f"waiting for {btype} machines, which were busy "
+            f"{tload.utilization * 100.0:.0f}% of the time."
         )
     else:
         points.append(
@@ -172,15 +181,17 @@ def _section_risks(
         else:
             points.append(
                 f"Example risk: if {bd.machine_id} stops for {bd.duration_h:.1f}h "
-                f"starting at working hour {bd.start_h:.1f}, {len(impact.delayed_jobs)} job(s) "
-                f"would be delayed and on-time jobs would change from "
-                f"{impact.before.on_time_pct:.1f}% to {impact.after.on_time_pct:.1f}%."
+                f"starting at working hour {bd.start_h:.1f}, "
+                f"{len(impact.delayed_jobs)} job(s) would be delayed and on-time "
+                f"jobs would change from {impact.before.on_time_pct:.1f}% to "
+                f"{impact.after.on_time_pct:.1f}%."
             )
 
     for t in single_heavy:
         points.append(
-            f"{t.machine_type} has only one machine and is busy {t.utilization * 100.0:.0f}% "
-            f"of the time, so any breakdown there will delay jobs directly."
+            f"{t.machine_type} has only one machine and is busy "
+            f"{t.utilization * 100.0:.0f}% of the time, so any breakdown there "
+            "will delay jobs directly."
         )
 
     risk = selected.metrics.at_risk_count
@@ -211,22 +222,24 @@ def _section_actions(
     if m.late_count > 0 and m.bottleneck_type is not None:
         btype = m.bottleneck_type
         points.append(
-            f"Add capacity on {btype}: use overtime, another shift or an extra machine, "
-            f"or move work that does not need {btype} elsewhere."
+            f"Add capacity on {btype}: use overtime, another shift or an extra "
+            f"machine, or move work that does not need {btype} elsewhere."
         )
 
     if selected.rule_name != recommendation.best_rule:
         best_res = next(r for r in results if r.rule_name == recommendation.best_rule)
         points.append(
-            f"Switch to {best_res.rule_name}: it gives {best_res.metrics.met_deadline_count}/{n} "
-            f"on-time jobs versus {m.met_deadline_count}/{n} for the current plan."
+            f"Switch to {best_res.rule_name}: it gives "
+            f"{best_res.metrics.met_deadline_count}/{n} on-time jobs versus "
+            f"{m.met_deadline_count}/{n} for the current plan."
         )
 
     impossible_union = sorted(set(overdue_ids) | set(impossible_ids))
     if impossible_union:
         points.append(
-            f"Agree a new delivery date with the customers of {', '.join(impossible_union)}: "
-            f"their work cannot fit before the current deadline."
+            f"Agree a new delivery date with the customers of "
+            f"{', '.join(impossible_union)}: their work cannot fit before the "
+            "current deadline."
         )
 
     risk_jobs = sorted(
@@ -270,9 +283,11 @@ def _section_compare_methods(
         worst = by_name[recommendation.ranking[-1]]
         n = best.metrics.job_count
         point = (
-            f"Best method: {best.rule_name} ({best.metrics.met_deadline_count}/{n} jobs on time, "
+            f"Best method: {best.rule_name} "
+            f"({best.metrics.met_deadline_count}/{n} jobs on time, "
             f"{best.metrics.total_tardiness_h:.1f}h total lateness). "
-            f"Weakest method: {worst.rule_name} ({worst.metrics.met_deadline_count}/{n} jobs on time, "
+            f"Weakest method: {worst.rule_name} "
+            f"({worst.metrics.met_deadline_count}/{n} jobs on time, "
             f"{worst.metrics.total_tardiness_h:.1f}h total lateness)."
         )
     return SummarySection(title=config.SUMMARY_TITLES[5], points=(point,))
@@ -297,13 +312,12 @@ def build_summary(
     t_loads = metrics.type_loads(problem, selected.schedule)
     work_by_job = _job_work_hours(problem)
 
-    overdue_ids = sorted(
-        r.job_id for r in selected.job_results if r.deadline_h <= 0
-    )
+    overdue_ids = sorted(r.job_id for r in selected.job_results if r.deadline_h <= 0)
     impossible_ids = sorted(
         r.job_id
         for r in selected.job_results
-        if r.deadline_h > 0 and work_by_job.get(r.job_id, 0.0) > r.deadline_h + config.EPSILON
+        if r.deadline_h > 0
+        and work_by_job.get(r.job_id, 0.0) > r.deadline_h + config.EPSILON
     )
     single_heavy = sorted(
         (

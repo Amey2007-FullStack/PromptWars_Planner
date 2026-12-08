@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 import config
 
@@ -87,6 +87,7 @@ def order_candidates(
     """Order candidate operations from most urgent to least urgent."""
     if rule_name not in _RULE_DISPATCH:
         raise ValueError(
-            f"Unknown rule '{rule_name}'. Expected one of: {', '.join(config.RULE_NAMES)}."
+            f"Unknown rule '{rule_name}'. Expected one of: "
+            f"{', '.join(config.RULE_NAMES)}."
         )
     return _RULE_DISPATCH[rule_name](candidates, now)

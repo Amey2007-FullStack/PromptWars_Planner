@@ -1,7 +1,7 @@
 from datetime import date
 
 import config
-from scheduler import advisor, disruption, engine, insights, metrics
+from scheduler import advisor, engine, insights, metrics
 from scheduler.models import Breakdown
 from ui import charts, frames, pipeline
 from utils.io import build_problem_data, load_sample_frames

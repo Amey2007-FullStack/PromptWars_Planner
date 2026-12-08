@@ -21,8 +21,8 @@ def render_header() -> None:
             "1. Choose the built-in sample data or upload your own `jobs.csv`, "
             "`operations.csv`, and `machines.csv` files in the sidebar.\n"
             "2. Set your plan start date.\n"
-            "3. Inspect the **Schedule** tab for KPIs, the Gantt chart, and machine loads.\n"
-            "4. Compare dispatching rules in **Rule Advisor** or inspect individual orders in **Jobs**."
+            "3. Inspect the **Schedule** tab for KPIs, Gantt chart, and loads.\n"
+            "4. Compare rules in **Rule Advisor** or inspect orders in **Jobs**."
         )
 
 
@@ -51,6 +51,7 @@ def render_rule_choice(analysis: pipeline.Analysis) -> advisor.RuleResult:
         index=0,
         horizontal=True,
         format_func=_format,
+        help="Choose which dispatching rule orders waiting jobs on free machines.",
         key="rule_choice",
     )
     return pipeline.select_result(analysis, choice)
@@ -62,7 +63,9 @@ def render_kpis(result: advisor.RuleResult, plan_start: date) -> None:
     finish_dt = working_calendar.to_datetime(m.makespan_h, plan_start, is_end=True)
 
     c1, c2, c3, c4, c5, c6 = st.columns(6)
-    c1.metric("On-time jobs", f"{m.met_deadline_count}/{m.job_count} ({m.on_time_pct:.1f}%)")
+    c1.metric(
+        "On-time jobs", f"{m.met_deadline_count}/{m.job_count} ({m.on_time_pct:.1f}%)"
+    )
     c2.metric("Late jobs", m.late_count)
     c3.metric("At-risk jobs", m.at_risk_count)
     c4.metric("Total lateness", f"{m.total_tardiness_h:.1f} h")
@@ -74,6 +77,32 @@ def render_kpis(result: advisor.RuleResult, plan_start: date) -> None:
     c6.metric("Machine utilization", f"{m.avg_utilization * 100.0:.0f}%")
 
     st.info(explain.plan_headline(m))
+
+
+def _gantt_summary_caption(
+    result: advisor.RuleResult,
+    machine_count: int,
+    breakdown: Breakdown | None = None,
+) -> str:
+    """Build a dynamic plain-text count summary for a Gantt chart."""
+    m = result.metrics
+    ops = len(result.schedule.operations)
+    if breakdown is None:
+        return config.GANTT_SUMMARY_TEMPLATE.format(
+            ops=ops,
+            machines=machine_count,
+            late=m.late_count,
+            risk=m.at_risk_count,
+        )
+    return config.GANTT_OUTAGE_SUMMARY_TEMPLATE.format(
+        ops=ops,
+        machines=machine_count,
+        late=m.late_count,
+        risk=m.at_risk_count,
+        machine=breakdown.machine_id,
+        duration=breakdown.duration_h,
+        start=breakdown.start_h,
+    )
 
 
 def render_gantt(
@@ -97,6 +126,7 @@ def render_gantt(
 
     fig = charts.build_gantt(records, job_status, machine_ids, analysis.plan_start)
     st.plotly_chart(fig, width="stretch", key="gantt_schedule")
+    st.caption(_gantt_summary_caption(result, len(machine_ids)))
 
     with st.expander("View schedule as a table", expanded=False):
         st.dataframe(frames.schedule_frame(records), hide_index=True, width="stretch")
@@ -135,10 +165,10 @@ def render_advisor(analysis: pipeline.Analysis) -> None:
 
     with st.expander("How the rules work", expanded=False):
         st.markdown(
-            f"- **{config.RULE_LABELS['EDD']}:** Schedules jobs with the earliest due date first.\n"
-            f"- **{config.RULE_LABELS['SPT']}:** Schedules the shortest waiting operation first to clear queues quickly.\n"
-            f"- **{config.RULE_LABELS['CR']}:** Prioritizes the lowest ratio of time until due divided by remaining work.\n"
-            f"- **{config.RULE_LABELS['SMART']}:** Balances job priority, slack, and remaining work using configurable weights."
+            f"- **{config.RULE_LABELS['EDD']}:** Earliest due date first.\n"
+            f"- **{config.RULE_LABELS['SPT']}:** Shortest waiting op first.\n"
+            f"- **{config.RULE_LABELS['CR']}:** Lowest time-until-due / remaining work.\n"
+            f"- **{config.RULE_LABELS['SMART']}:** Balances priority, slack, and work."
         )
 
 
@@ -149,6 +179,7 @@ def render_jobs(result: advisor.RuleResult, problem: ProblemData) -> None:
         "Show statuses",
         options=list(config.STATUS_ORDER),
         default=list(config.STATUS_ORDER),
+        help="Filter the table to show only jobs with the selected delivery statuses.",
         key="jobs_status_filter",
     )
     df = frames.jobs_frame(problem, result.job_results)
@@ -175,9 +206,13 @@ def render_explanations(
     problem: ProblemData,
     analysis: pipeline.Analysis,
 ) -> None:
-    """Render plain-language explanations for late, at-risk, and optional on-time jobs."""
+    """Render plain-language explanations for late and at-risk jobs."""
     st.subheader("Why are jobs late or at risk?")
-    include_on_time = st.checkbox("Include on-time jobs", value=False)
+    include_on_time = st.checkbox(
+        "Include on-time jobs",
+        value=False,
+        help="Also show explanations for jobs that comfortably meet their deadlines.",
+    )
     explanations = explain.explain_jobs(
         problem,
         result.schedule,
@@ -224,6 +259,7 @@ def _render_breakdown_controls(
             "Machine that breaks down",
             options=machine_ids,
             index=default_idx,
+            help="Select the machine that becomes unavailable during the breakdown.",
         )
     with c2:
         start_h = st.slider(
@@ -232,6 +268,7 @@ def _render_breakdown_controls(
             max_value=max_start,
             value=default_start,
             step=config.BREAKDOWN_STEP_H,
+            help="Working hours elapsed since plan start when the breakdown begins.",
         )
     with c3:
         duration_h = st.slider(
@@ -240,6 +277,7 @@ def _render_breakdown_controls(
             max_value=config.BREAKDOWN_MAX_DURATION_H,
             value=float(default_bd.duration_h),
             step=config.BREAKDOWN_STEP_H,
+            help="Total working hours the machine remains unavailable for repair.",
         )
 
     bd = Breakdown(machine_id=machine_id, start_h=start_h, duration_h=duration_h)
@@ -253,7 +291,9 @@ def _render_breakdown_controls(
     return bd
 
 
-def _render_breakdown_kpis(sim: pipeline.Simulation, analysis: pipeline.Analysis) -> None:
+def _render_breakdown_kpis(
+    sim: pipeline.Simulation, analysis: pipeline.Analysis
+) -> None:
     """Render four post-breakdown KPI cards with baseline deltas."""
     b = sim.impact.before
     a = sim.impact.after
@@ -300,19 +340,26 @@ def _render_breakdown_charts(
 ) -> None:
     """Render before and after Gantt charts plus a table alternative for the after plan."""
     machine_ids = sorted(m.machine_id for m in problem.machines)
-    before_records = engine.schedule_to_records(sim.baseline.schedule, analysis.plan_start)
+    before_records = engine.schedule_to_records(
+        sim.baseline.schedule, analysis.plan_start
+    )
     before_status = {r.job_id: r.status for r in sim.baseline.job_results}
-    after_records = engine.schedule_to_records(sim.revised.schedule, analysis.plan_start)
+    after_records = engine.schedule_to_records(
+        sim.revised.schedule, analysis.plan_start
+    )
     after_status = {r.job_id: r.status for r in sim.revised.job_results}
     bd = sim.breakdown
 
     st.subheader("Before the breakdown")
     st.caption("Original baseline schedule before the machine breakdown.")
     st.plotly_chart(
-        charts.build_gantt(before_records, before_status, machine_ids, analysis.plan_start),
+        charts.build_gantt(
+            before_records, before_status, machine_ids, analysis.plan_start
+        ),
         width="stretch",
         key="gantt_breakdown_before",
     )
+    st.caption(_gantt_summary_caption(sim.baseline, len(machine_ids)))
 
     st.subheader("After re-planning")
     st.caption(
@@ -330,14 +377,21 @@ def _render_breakdown_charts(
         width="stretch",
         key="gantt_breakdown_after",
     )
+    st.caption(_gantt_summary_caption(sim.revised, len(machine_ids), bd))
     with st.expander("View re-planned schedule as a table", expanded=False):
-        st.dataframe(frames.schedule_frame(after_records), hide_index=True, width="stretch")
+        st.dataframe(
+            frames.schedule_frame(after_records), hide_index=True, width="stretch"
+        )
 
 
 def _render_breakdown_affected(sim: pipeline.Simulation) -> None:
     """Render the affected jobs comparison table."""
     st.subheader("Which jobs are affected")
-    only_affected = st.checkbox("Show only affected jobs", value=True)
+    only_affected = st.checkbox(
+        "Show only affected jobs",
+        value=True,
+        help="Hide jobs whose completion time did not change.",
+    )
     df = frames.changes_frame(sim.impact, only_affected=only_affected)
     if df.empty:
         st.info("No job is affected by this breakdown.")
@@ -373,7 +427,9 @@ def render_breakdown(
 ) -> None:
     """Render the Breakdown what-if tab."""
     st.subheader("Breakdown what-if")
-    st.write("Pick a machine and a time to see how the plan changes and how to recover.")
+    st.write(
+        "Pick a machine and a time to see how the plan changes and how to recover."
+    )
 
     bd = _render_breakdown_controls(result, problem, analysis)
     try:
@@ -428,7 +484,9 @@ def render_summary(
         st.subheader(section.title)
         if section.title == action_title:
             st.markdown(
-                "\n".join(f"{idx}. {pt}" for idx, pt in enumerate(section.points, start=1))
+                "\n".join(
+                    f"{idx}. {pt}" for idx, pt in enumerate(section.points, start=1)
+                )
             )
         else:
             st.markdown("\n".join(f"- {pt}" for pt in section.points))

@@ -50,11 +50,13 @@ def validate_breakdown(problem: ProblemData, breakdown: Breakdown) -> None:
         )
     if not math.isfinite(breakdown.start_h) or breakdown.start_h < 0:
         raise ValueError(
-            f"Breakdown start_h must be a finite number >= 0 (got {breakdown.start_h})."
+            f"Breakdown start_h must be a finite number >= 0 "
+            f"(got {breakdown.start_h})."
         )
     if not math.isfinite(breakdown.duration_h) or breakdown.duration_h <= 0:
         raise ValueError(
-            f"Breakdown duration_h must be a finite number > 0 (got {breakdown.duration_h})."
+            "Breakdown duration_h must be a finite number > 0 "
+            f"(got {breakdown.duration_h})."
         )
 
 
@@ -81,9 +83,11 @@ def split_baseline(
         else:
             replanned.append(op)
 
-    key = lambda op: (op.start_h, op.machine_id, op.job_id)
-    frozen.sort(key=key)
-    replanned.sort(key=key)
+    def _sort_key(op: ScheduledOperation) -> tuple[float, str, str]:
+        return (op.start_h, op.machine_id, op.job_id)
+
+    frozen.sort(key=_sort_key)
+    replanned.sort(key=_sort_key)
     return (
         tuple(frozen),
         tuple(replanned),
@@ -144,8 +148,12 @@ def assess_impact(
     before = metrics.summarize(problem, baseline, deadlines)
     after = metrics.summarize(problem, revised, deadlines)
 
-    before_jobs = {r.job_id: r for r in metrics.job_results(problem, baseline, deadlines)}
-    after_jobs = {r.job_id: r for r in metrics.job_results(problem, revised, deadlines)}
+    before_jobs = {
+        r.job_id: r for r in metrics.job_results(problem, baseline, deadlines)
+    }
+    after_jobs = {
+        r.job_id: r for r in metrics.job_results(problem, revised, deadlines)
+    }
 
     changes: list[JobChange] = []
     for jid in sorted(before_jobs):

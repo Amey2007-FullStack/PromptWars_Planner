@@ -23,6 +23,7 @@ def main() -> None:
     state = sidebar.render_sidebar()
     if state is None:
         st.stop()
+    assert state is not None
 
     views.render_warnings(state.warnings)
 
@@ -30,9 +31,14 @@ def main() -> None:
         analysis = cached_analysis(state.problem, state.plan_start)
         result = views.render_rule_choice(analysis)
 
-        tab_sched, tab_advisor, tab_jobs, tab_breakdown, tab_data, tab_summary = st.tabs(
-            list(config.TAB_NAMES)
-        )
+        (
+            tab_sched,
+            tab_advisor,
+            tab_jobs,
+            tab_breakdown,
+            tab_data,
+            tab_summary,
+        ) = st.tabs(list(config.TAB_NAMES))
         with tab_sched:
             views.render_kpis(result, analysis.plan_start)
             views.render_gantt(result, state.problem, analysis.plan_start, analysis)

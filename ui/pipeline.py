@@ -72,7 +72,11 @@ def default_breakdown(problem: ProblemData, result: advisor.RuleResult) -> Break
     busiest = min(loads, key=lambda m: (-m.busy_h, m.machine_id))
     step = config.BREAKDOWN_STEP_H
     start_h = round(
-        round(config.DEFAULT_BREAKDOWN_START_FRACTION * result.schedule.makespan_h / step)
+        round(
+            config.DEFAULT_BREAKDOWN_START_FRACTION
+            * result.schedule.makespan_h
+            / step
+        )
         * step,
         config.TIME_PRECISION,
     )

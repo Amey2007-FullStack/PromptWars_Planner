@@ -1,7 +1,10 @@
 """Configuration constants for ShopFloor Planner."""
 
 APP_TITLE = "ShopFloor Planner"
-APP_TAGLINE = "Deterministic job-shop scheduling, rule comparison, and breakdown recovery for small factories."
+APP_TAGLINE = (
+    "Deterministic job-shop scheduling, rule comparison, "
+    "and breakdown recovery for small factories."
+)
 
 # Working calendar defaults
 HOURS_PER_DAY = 8
@@ -11,7 +14,9 @@ SHIFT_START_HOUR = 8
 # Dispatching rules and risk thresholds
 RULE_NAMES = ("EDD", "SPT", "CR", "SMART")
 AT_RISK_CR_THRESHOLD = 1.0
-AT_RISK_BUFFER_HOURS = 4.0  # A job that meets its deadline with less slack than this is "At risk"
+AT_RISK_BUFFER_HOURS = (
+    4.0  # A job that meets its deadline with less slack than this is "At risk"
+)
 EPSILON = 1e-6  # Tolerance when comparing working-hour values
 
 # Job priority and schedule status labels
@@ -87,7 +92,9 @@ STATUS_ORDER = (STATUS_LATE, STATUS_AT_RISK, STATUS_ON_TIME)
 BREAKDOWN_STEP_H = 0.5
 BREAKDOWN_MAX_DURATION_H = 40.0
 DEFAULT_BREAKDOWN_DURATION_H = 8.0
-DEFAULT_BREAKDOWN_START_FRACTION = 0.3  # Fraction of the plan length at which the default breakdown starts
+DEFAULT_BREAKDOWN_START_FRACTION = (
+    0.3  # Fraction of the plan length at which the default breakdown starts
+)
 DOWNTIME_LABEL = "Machine down"
 DOWNTIME_COLOR = "#4D4D4D"
 DOWNTIME_TEXT_COLOR = "#FFFFFF"
@@ -117,12 +124,43 @@ SUMMARY_TITLES = (
     "How the scheduling methods compare",
 )
 GLOSSARY = (
-    ("Working hours", "Hours counted only while the factory is open (8 per day, Monday to Saturday by default)."),
-    ("On time", "The job finishes before its deadline with comfortable spare time."),
-    ("At risk", "The job still meets its deadline, but with very little spare time."),
+    (
+        "Working hours",
+        "Hours counted only while the factory is open (8 per day, Mon-Sat by default).",
+    ),
+    (
+        "On time",
+        "The job finishes before its deadline with comfortable spare time.",
+    ),
+    (
+        "At risk",
+        "The job still meets its deadline, but with very little spare time.",
+    ),
     ("Late", "The job finishes after its deadline."),
-    ("Bottleneck", "The type of machine where jobs wait the longest; it slows everything else down."),
+    (
+        "Bottleneck",
+        "The machine type where jobs wait the longest; it slows everything else down.",
+    ),
     ("Utilization", "The share of time a machine is busy."),
-    ("Scheduling method", "The rule used to decide which job a free machine works on next."),
+    (
+        "Scheduling method",
+        "The rule used to decide which job a free machine works on next.",
+    ),
 )
 SUMMARY_FILE_NAME = "plan_summary.txt"
+
+# In-app dark mode colours
+DARK_BG_COLOR = "#0E1117"  # Main background for in-app dark mode
+DARK_SECONDARY_BG_COLOR = "#1B2230"  # Sidebar background for in-app dark mode
+DARK_TEXT_COLOR = "#F3F4F6"  # Primary text colour for in-app dark mode
+
+# Accessibility dynamic chart summary templates
+GANTT_SUMMARY_TEMPLATE = (
+    "Showing {ops} operations across {machines} machines "
+    "({late} late, {risk} at risk)."
+)
+GANTT_OUTAGE_SUMMARY_TEMPLATE = (
+    "Showing {ops} operations across {machines} machines "
+    "({late} late, {risk} at risk); {machine} is down for {duration:.1f}h "
+    "from working hour {start:.1f}."
+)
