@@ -46,11 +46,12 @@ def main() -> None:
             views.render_breakdown(result, state.problem, analysis)
         with tab_data:
             views.render_data(state.problem)
-    except Exception:
+    except Exception as exc:
         st.error(
             "Something went wrong while building the schedule. "
             "Please check your data and try again."
         )
+        st.caption(f"Details: {type(exc).__name__}: {exc}")
         st.stop()
 
 

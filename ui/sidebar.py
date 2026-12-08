@@ -85,6 +85,10 @@ def _render_plan_start(source: str) -> date:
         max_value=date.fromisoformat(config.PLAN_DATE_MAX),
         key="plan_start_date",
     )
+    if isinstance(chosen, (tuple, list)):
+        chosen = chosen[0] if chosen else default_date
+    if chosen is None:
+        chosen = default_date
     if not working_calendar.is_working_day(chosen):
         rolled = working_calendar.next_working_day(chosen)
         st.caption(

@@ -96,10 +96,10 @@ def render_gantt(
     machine_ids = sorted(m.machine_id for m in problem.machines)
 
     fig = charts.build_gantt(records, job_status, machine_ids, analysis.plan_start)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     with st.expander("View schedule as a table", expanded=False):
-        st.dataframe(frames.schedule_frame(records), hide_index=True, use_container_width=True)
+        st.dataframe(frames.schedule_frame(records), hide_index=True, width="stretch")
 
 
 def render_machine_load(result: advisor.RuleResult, problem: ProblemData) -> None:
@@ -110,7 +110,7 @@ def render_machine_load(result: advisor.RuleResult, problem: ProblemData) -> Non
     st.dataframe(
         df,
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
         column_config={
             "Utilization (%)": st.column_config.ProgressColumn(
                 "Utilization (%)",
@@ -131,7 +131,7 @@ def render_advisor(analysis: pipeline.Analysis) -> None:
     st.subheader("Rule Advisor")
     st.success(analysis.recommendation.reason)
     rows = advisor.comparison_rows(analysis.results, analysis.recommendation)
-    st.dataframe(frames.comparison_frame(rows), hide_index=True, use_container_width=True)
+    st.dataframe(frames.comparison_frame(rows), hide_index=True, width="stretch")
 
     with st.expander("How the rules work", expanded=False):
         st.markdown(
@@ -156,18 +156,18 @@ def render_jobs(result: advisor.RuleResult, problem: ProblemData) -> None:
     if filtered.empty:
         st.info("No jobs match the selected statuses.")
     else:
-        st.dataframe(filtered, hide_index=True, use_container_width=True)
+        st.dataframe(filtered, hide_index=True, width="stretch")
 
 
 def render_data(problem: ProblemData) -> None:
     """Render the loaded jobs, operations, and machines tables in expanders."""
     jobs_df, ops_df, machines_df = frames.problem_frames(problem)
     with st.expander(f"Jobs ({len(jobs_df)})", expanded=False):
-        st.dataframe(jobs_df, hide_index=True, use_container_width=True)
+        st.dataframe(jobs_df, hide_index=True, width="stretch")
     with st.expander(f"Operations ({len(ops_df)})", expanded=False):
-        st.dataframe(ops_df, hide_index=True, use_container_width=True)
+        st.dataframe(ops_df, hide_index=True, width="stretch")
     with st.expander(f"Machines ({len(machines_df)})", expanded=False):
-        st.dataframe(machines_df, hide_index=True, use_container_width=True)
+        st.dataframe(machines_df, hide_index=True, width="stretch")
 
 
 def render_explanations(
@@ -310,7 +310,7 @@ def _render_breakdown_charts(
     st.caption("Original baseline schedule before the machine breakdown.")
     st.plotly_chart(
         charts.build_gantt(before_records, before_status, machine_ids, analysis.plan_start),
-        use_container_width=True,
+        width="stretch",
     )
 
     st.subheader("After re-planning")
@@ -326,10 +326,10 @@ def _render_breakdown_charts(
             analysis.plan_start,
             outage=(bd.machine_id, bd.start_h, bd.end_h),
         ),
-        use_container_width=True,
+        width="stretch",
     )
     with st.expander("View re-planned schedule as a table", expanded=False):
-        st.dataframe(frames.schedule_frame(after_records), hide_index=True, use_container_width=True)
+        st.dataframe(frames.schedule_frame(after_records), hide_index=True, width="stretch")
 
 
 def _render_breakdown_affected(sim: pipeline.Simulation) -> None:
@@ -340,7 +340,7 @@ def _render_breakdown_affected(sim: pipeline.Simulation) -> None:
     if df.empty:
         st.info("No job is affected by this breakdown.")
     else:
-        st.dataframe(df, hide_index=True, use_container_width=True)
+        st.dataframe(df, hide_index=True, width="stretch")
 
 
 def _render_breakdown_alternatives(
@@ -351,7 +351,7 @@ def _render_breakdown_alternatives(
     st.subheader("Would a different rule recover better?")
     st.success(sim.recommendation.reason)
     rows = advisor.comparison_rows(sim.alternatives, sim.recommendation)
-    st.dataframe(frames.comparison_frame(rows), hide_index=True, use_container_width=True)
+    st.dataframe(frames.comparison_frame(rows), hide_index=True, width="stretch")
     if sim.recommendation.best_rule == result.rule_name:
         st.caption(
             f"The currently selected rule (**{result.rule_name}**) remains the "
