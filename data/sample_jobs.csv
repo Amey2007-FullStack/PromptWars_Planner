@@ -1,0 +1,13 @@
+job_id,customer,product,priority,due_date
+J01,Alpha Auto Parts,Bracket set,1,2026-12-11
+J02,Beta Engineering,Machine frame,2,2026-12-14
+J03,Gamma Agro,Sprayer tank stand,3,2026-12-15
+J04,Alpha Auto Parts,Mounting plate,1,2026-12-10
+J05,Delta Fabricators,Gate hinge set,2,2026-12-11
+J06,Sigma Steel Works,Conveyor guard,1,2026-12-12
+J07,Beta Engineering,Control panel box,2,2026-12-14
+J08,Gamma Agro,Trolley chassis,3,2026-12-15
+J09,Sigma Steel Works,Storage rack,2,2026-12-12
+J10,Delta Fabricators,Safety railing,1,2026-12-14
+J11,Sigma Steel Works,Pump base,3,2026-12-12
+J12,Beta Engineering,Workbench,2,2026-12-15

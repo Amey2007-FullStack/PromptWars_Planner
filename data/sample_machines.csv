@@ -1,0 +1,8 @@
+machine_id,machine_type
+CUT-1,Cutting
+CUT-2,Cutting
+WELD-1,Welding
+WELD-2,Welding
+DRILL-1,Drilling
+PAINT-1,Painting
+ASM-1,Assembly
